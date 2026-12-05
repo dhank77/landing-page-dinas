@@ -9,6 +9,49 @@ const categoryIcons = {
   Pengumuman: MapPin,
 }
 
+// Data berita dummy (temporary) untuk tampilan awal sebelum Supabase dikonfigurasi
+const dummyPosts = [
+  {
+    id: 'dummy-1',
+    title: 'Vaksinasi Massal Anak Usia Dini Dimulai',
+    excerpt: 'Dinas Kesehatan meluncurkan program vaksinasi massal untuk anak usia dini guna mencegah penyakit menular.',
+    slug: 'vaksinasi-masalkan-anak-usia-dini',
+    category: { name: 'Kegiatan Dinas', slug: 'kegiatan-dinas' },
+    thumbnail_url: 'https://images.unsplash.com/photo-1589787803203-3ad07d5a34f0?w=600&q=80',
+    views: 1240,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    is_published: true,
+    content: '<p>Dinas Kesehatan resmi meluncurkan program vaksinasi massal untuk anak usia dini. Program ini bertujuan untuk mencegah berbagai penyakit menular yang dapat dicegah melalui vaksinasi.</p>',
+  },
+  {
+    id: 'dummy-2',
+    title: 'Penyuluhan Gizi Seimbang di Puskesmas',
+    excerpt: 'Edukasi gizi seimbang diberikan kepada masyarakat di seluruh Puskesmas kerja Dinas Kesehatan.',
+    slug: 'penyuluhan-gizi-seimbang',
+    category: { name: 'Info Sehat', slug: 'info-sehat' },
+    thumbnail_url: 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80',
+    views: 890,
+    created_at: new Date(Date.now() - 86400000 * 2).toISOString(),
+    updated_at: new Date(Date.now() - 86400000 * 2).toISOString(),
+    is_published: true,
+    content: '<p>Penyuluhan gizi seimbang rutin diadakan di seluruh Puskesmas untuk meningkatkan kesadaran masyarakat akan pentingnya pola makan sehat.</p>',
+  },
+  {
+    id: 'dummy-3',
+    title: 'Pengumuman Jadwal Pemeriksaan Kesehatan Gratis',
+    excerpt: 'Jadwal pemeriksaan kesehatan gratis bulan ini telah tersedia. Kunjungi Puskesmas terdekat Anda.',
+    slug: 'pengumuman-pemeriksaan-gratis',
+    category: { name: 'Pengumuman', slug: 'pengumuman' },
+    thumbnail_url: 'https://images.unsplash.com/photo-1551082805-d347154075ae?w=600&q=80',
+    views: 560,
+    created_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+    updated_at: new Date(Date.now() - 86400000 * 5).toISOString(),
+    is_published: true,
+    content: '<p>Dinas Kesehatan mengumumkan jadwal pemeriksaan kesehatan gratis bagi masyarakat. Pemeriksaan meliputi tekanan darah, gula darah, dan kolesterol.</p>',
+  },
+]
+
 const fetchPosts = async () => {
   const { data, error } = await supabase
     .from('posts')
@@ -28,6 +71,10 @@ export default function NewsGrid() {
     queryKey: ['posts'],
     queryFn: fetchPosts,
   })
+
+  // Gunakan data dummy jika Supabase belum terkonfigurasi atau tidak mengembalikan data
+  const displayPosts = posts.length > 0 ? posts : dummyPosts
+  const useDummy = posts.length === 0
 
   if (isLoading) {
     return (
@@ -50,19 +97,6 @@ export default function NewsGrid() {
     )
   }
 
-  if (error) {
-    return (
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="section-title">Berita & Artikel Kesehatan</h2>
-          </div>
-          <div className="text-center text-gray-500">Gagal memuat berita. Silakan coba lagi nanti.</div>
-        </div>
-      </section>
-    )
-  }
-
   return (
     <section className="py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,7 +113,7 @@ export default function NewsGrid() {
           </Link>
         </div>
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {posts.map((post) => {
+          {displayPosts.map((post) => {
             const Icon = categoryIcons[post.categories?.name] || Newspaper
             return (
               <Link
@@ -118,12 +152,20 @@ export default function NewsGrid() {
               </Link>
             )
           })}
-          {posts.length === 0 && (
+          {displayPosts.length === 0 && (
             <div className="lg:col-span-3 text-center py-12 text-gray-500">
-              Belum ada berita yang dipublish.
+              {useDummy
+                ? 'Data Supabase belum dikonfigurasi. Menampilkan data contoh.'
+                : 'Belum ada berita yang dipublish.'}
             </div>
           )}
         </div>
+        {useDummy && (
+          <div className="mt-8 p-4 rounded-lg bg-yellow-50 border border-yellow-200 text-yellow-800 text-sm flex items-center gap-3">
+            <Newspaper className="w-5 h-5" />
+            <span>Menampilkan data contoh (dummy). Konfigurasi Supabase untuk menampilkan berita asli.</span>
+          </div>
+        )}
       </div>
     </section>
   )

@@ -11,5 +11,9 @@ export default defineConfig({
   server: {
     port: 5173,
     open: true,
+    watch: {
+      // Abaikan file zip & folder build agar tidak terjadi EBUSY saat file sedang ditulis
+      ignored: ['**/dist/**', '**/dist.zip', '**/*.zip', '**/.vercel/**'],
+    },
   },
 })

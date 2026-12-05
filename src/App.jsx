@@ -133,13 +133,11 @@ export default function App() {
 
   if (loading) return null
 
-  const isAdminRoute = (pathname) => pathname.startsWith('/admin')
-
   return (
     <div className="min-h-screen">
-      {/* Public Layout routes */}
-      <PublicLayout>
-        <Routes>
+      <Routes>
+        {/* Public routes wrapped in PublicLayout */}
+        <Route element={<PublicLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/profil" element={<Profil />} />
           <Route path="/layanan" element={<Layanan />} />
@@ -148,26 +146,23 @@ export default function App() {
           <Route path="/faskes" element={<Faskes />} />
           <Route path="/unduhan" element={<Unduhan />} />
           <Route path="/kontak" element={<Kontak />} />
-        </Routes>
-      </PublicLayout>
-
-      {/* Admin routes */}
-      <Routes>
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route
-          element={
-            <AdminLayout>
-              <AdminRoute>{/* children rendered below */}</AdminRoute>
-            </AdminLayout>
-          }
-        >
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/posts" element={<ManagePosts />} />
-          <Route path="/admin/documents" element={<ManageDocuments />} />
         </Route>
+
+        {/* Admin login */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+
+        {/* Admin routes wrapped in AdminLayout + AdminRoute protection */}
+        <Route element={<AdminLayout />}>
+          <Route element={<AdminRoute />}>
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/posts" element={<ManagePosts />} />
+            <Route path="/admin/documents" element={<ManageDocuments />} />
+          </Route>
+        </Route>
+
+        {/* Redirect /admin to /admin/dashboard */}
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
       </Routes>
     </div>
   )
 }
-

@@ -9,8 +9,9 @@ export default function RichTextEditor({ value, onChange }) {
   }, [value])
 
   const handleChange = (e) => {
-    setHtml(e.target.value)
-    onChange(e.target.value)
+    const content = e.currentTarget.innerHTML
+    setHtml(content)
+    onChange(content)
   }
 
   const format = (command, value = null) => {

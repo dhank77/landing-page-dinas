@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from './config/supabase'
 
 // Layouts
@@ -47,7 +47,7 @@ function useAuth() {
   return { user, loading }
 }
 
-const AdminRoute = ({ children }) => {
+const AdminRoute = () => {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -59,7 +59,7 @@ const AdminRoute = ({ children }) => {
   }, [user, loading, navigate, location])
 
   if (loading || !user) return null
-  return children
+  return <Outlet />
 }
 
 function AdminNavItem({ to, label, icon: Icon, active }) {
